@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="icon" href="data:,"> 
+    
+    <title>Diagnóstico Estratégico | GB Wealth</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { 
+                        sans: ['Inter', 'sans-serif'], 
+                        display: ['Montserrat', 'sans-serif'] 
+                    },
+                    colors: {
+                        brand: {
+                            bg: '#09090B',      
+                            surface: '#18181B', 
+                            orange: '#E8631C',  
+                            text: '#FAFAFA',    
+                            muted: '#A1A1AA',   
+                            border: '#27272A'   
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #09090B;
+            color: #FAFAFA;
+            -webkit-font-smoothing: antialiased;
+            overscroll-behavior-y: none; 
+            caret-color: #E8631C; 
+        }
+
+        /* Animações com Aceleração de Hardware */
+        .slide-fade {
+            transition: opacity 0.4s ease, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+            opacity: 1;
+            transform: translateY(0);
+            will-change: transform, opacity;
+        }
+        .slide-fade-out {
+            opacity: 0;
+            transform: translateY(-12px) scale(0.99);
+            pointer-events: none;
+        }
+        .slide-fade-in-bottom {
+            opacity: 0;
+            transform: translateY(16px);
+        }
+
+        .stagger-item { opacity: 0; transform: translateY(10px); animation: fadeUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+
+        /* Inputs Premium */
+        .premium-input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid #27272A;
+            font-size: 1.75rem; 
+            padding: 0.75rem 0;
+            color: #FAFAFA;
+            transition: all 0.3s ease;
+            outline: none;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 500;
+        }
+        @media (min-width: 768px) { .premium-input { font-size: 2.5rem; } }
+        .premium-input:focus { border-bottom-color: #E8631C; }
+        .premium-input::placeholder { color: #52525B; font-weight: 400; }
+        
+        textarea.premium-input { font-size: 1.125rem; resize: none; border: 1px solid #27272A; border-radius: 1rem; padding: 1.25rem; background: #18181B; }
+
+        .option-btn {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            padding: 1.25rem 1.5rem;
+            background: #18181B;
+            border: 1px solid #27272A;
+            border-radius: 1rem;
+            font-size: 1.125rem;
+            font-weight: 500;
+            color: #E4E4E7;
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        @media (hover: hover) {
+            .option-btn:hover { border-color: #52525B; background: #202024; }
+        }
+        
+        .option-btn.selected {
+            border-color: #E8631C;
+            background-color: rgba(232, 99, 28, 0.05);
+            color: #E8631C;
+            box-shadow: inset 4px 0 0 0 #E8631C; 
+        }
+
+        /* --- PDF DOSSIÊ PREMIUM (Print CSS) --- */
+        @media print {
+            @page { margin: 1.5cm; size: A4 portrait; }
+            body, main, #app-container { background: white !important; color: #111 !important; display: block !important; margin: 0; padding: 0; }
+            header, #navigation, .print-hidden { display: none !important; }
+            
+            /* Inverter a logo branca para aparecer preta no papel */
+            .logo-print { filter: invert(1) brightness(0) !important; display: block !important; margin: 0 auto 20px auto !important; }
+
+            .print-card { 
+                break-inside: avoid; 
+                border-left: 4px solid #E8631C !important; 
+                padding: 15px !important; 
+                margin-bottom: 20px !important; 
+                background: #fdfdfd !important;
+                border-bottom: 1px solid #eee !important;
+            }
+            .print-title { color: #E8631C !important; font-size: 11pt !important; font-weight: bold !important; text-transform: uppercase; margin-bottom: 10px !important; }
+            .print-text { color: #000 !important; font-size: 11pt !important; font-weight: 600 !important; line-height: 1.4; }
+            .print-muted { color: #666 !important; font-size: 9pt !important; text-transform: uppercase; letter-spacing: 1px; }
+            #question-container { height: auto !important; overflow: visible !important; transform: none !important; opacity: 1 !important; }
+        }
+    </style>
+</head>
+<body class="flex flex-col h-[100dvh] overflow-hidden">
+
+    <header class="fixed top-0 w-full z-50 bg-brand-bg/80 backdrop-blur-lg border-b border-brand-border">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 md:h-20 flex items-center justify-between">
+            <div class="w-24">
+                <button id="btn-prev" class="text-brand-muted hover:text-white font-medium p-2 -ml-2 transition-colors flex items-center gap-1 invisible rounded-lg active:bg-brand-surface">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path></svg>
+                    <span class="hidden sm:inline">Voltar</span>
+                </button>
+            </div>
+
+            <img src="GB + XP - branco.svg" alt="Logo GB Wealth" id="main-logo" class="h-8 md:h-10 w-auto object-contain flex-shrink-0 logo-print" onerror="this.onerror=null; this.outerHTML='<span class=\\'font-display font-bold text-xl md:text-2xl text-white tracking-widest\\'>GB WEALTH</span>';">
+            
+            <div class="w-24"></div>
+        </div>
+        <div class="w-full h-1 bg-brand-border">
+            <div id="progress-bar" class="h-full bg-brand-orange transition-all duration-500 ease-out" style="width: 0%;"></div>
+        </div>
+    </header>
+
+    <main class="flex-grow w-full overflow-y-auto pt-28 md:pt-32 pb-32 px-4 sm:px-6">
+        <div class="max-w-2xl mx-auto min-h-[calc(100vh-14rem)] flex flex-col justify-center">
+            <div id="app-container" class="w-full relative">
+                <div id="question-container" class="slide-fade w-full"></div>
+            </div>
+        </div>
+    </main>
+
+    <footer id="navigation" class="fixed bottom-0 w-full bg-brand-bg/95 backdrop-blur-xl border-t border-brand-border p-4 z-40 pb-safe pointer-events-none">
+        <div class="max-w-4xl mx-auto flex items-center justify-end pointer-events-auto">
+            <div class="flex items-center gap-4">
+                <span id="press-enter-hint" class="hidden sm:inline-block text-sm text-brand-muted font-medium">
+                    <kbd class="px-2 py-1 bg-brand-surface rounded border border-brand-border text-xs font-sans shadow-sm">Enter ↵</kbd>
+                </span>
+                <button id="btn-next" class="bg-brand-orange hover:bg-[#cf5616] text-white px-8 py-3.5 rounded-xl font-medium hidden items-center gap-2 shadow-[0_4px_20px_rgba(232,99,28,0.2)] transition-all active:scale-95">
+                    Continuar
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path></svg>
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const STORAGE_KEY = 'gb_planning_final_v4';
+        const WHATSAPP_NUMBER = '5553999227172';
+        let currentState = { index: 0, answers: {} };
+        const isMobile = window.matchMedia("(max-width: 768px)").matches;
+
+        const questions = [
+            { id: 'q1', section: 'Identificação', text: 'Nome completo', type: 'text', placeholder: 'Digite aqui...', mask: 'capitalize' },
+            { id: 'q2', section: 'Identificação', text: 'Data de nascimento', type: 'date_mask', placeholder: 'DD/MM/AAAA' },
+            { id: 'q3', section: 'Identificação', text: 'Estado civil', type: 'radio', options: ['Solteiro(a)', 'Casado(a)', 'Divorciado(a)', 'Viúvo(a)', 'União Estável'] },
+            { id: 'q4', section: 'Identificação', text: 'Profissão principal', type: 'text', placeholder: 'Sua atividade', mask: 'capitalize' },
+            { id: 'q5', section: 'Identificação', text: 'Telefone WhatsApp', type: 'phone', placeholder: '(00) 00000-0000' },
+            { id: 'q6', section: 'Identificação', text: 'E-mail executivo', type: 'email', placeholder: 'exemplo@empresa.com' },
+            { id: 'q7', section: 'Bio', text: 'Altura (m)', type: 'height', placeholder: 'Ex: 1,75' },
+            { id: 'q8', section: 'Bio', text: 'Peso (kg)', type: 'weight', placeholder: 'Ex: 80' },
+
+            { id: 'q9', section: 'Família', text: 'Você possui filhos?', type: 'radio', options: ['Sim', 'Não'] },
+            { id: 'q10', section: 'Família', text: 'Idade dos filhos', type: 'text', placeholder: 'Ex: 5 e 12 anos', condition: a => a.q9 === 'Sim' },
+            { id: 'q11', section: 'Família', text: 'Custo mensal com educação', helper: 'Escola, cursos, esportes', type: 'currency', placeholder: 'R$ 0,00', condition: a => a.q9 === 'Sim' },
+            { id: 'q12', section: 'Família', text: 'Tempo de manutenção financeira para filhos na sua falta', type: 'radio', options: ['Até 1 ano', 'Até 3 anos', 'Até a conclusão dos estudos', 'Não conseguiria manter'], condition: a => a.q9 === 'Sim' },
+            { id: 'q13', section: 'Família', text: 'Deseja garantir a conclusão dos estudos deles?', type: 'radio', options: ['Sim', 'Não', 'Nunca pensei sobre isso'], condition: a => a.q9 === 'Sim' },
+
+            { id: 'q14', section: 'Finanças', text: 'Divisão das despesas domésticas', type: 'radio', options: ['Divididas igualmente', 'Maior parte comigo', 'Maior parte com companheiro(a)', 'Totalmente comigo'] },
+            { id: 'q15', section: 'Finanças', text: 'Principal pilar financeiro da família?', type: 'radio', options: ['Sim', 'Parcialmente', 'Não'] },
+            { id: 'q16', section: 'Finanças', text: 'Companheiro(a) manteria padrão sozinho(a)?', type: 'radio', options: ['Sim, integralmente', 'Parcialmente', 'Por tempo curto', 'Não conseguiria'] },
+            { id: 'q17', section: 'Finanças', text: 'Custo de manutenção mensal familiar', helper: 'Moradia, saúde, lazer...', type: 'currency', placeholder: 'R$ 0,00' },
+            { id: 'q18', section: 'Finanças', text: 'Valor que depende da sua renda', type: 'text', placeholder: 'Ex: R$ 15.000 ou 70%' },
+            { id: 'q19', section: 'Finanças', text: '% da renda que vem de você', type: 'radio', options: ['Até 25%', '25% a 50%', '50% a 75%', 'Mais de 75%', '100%'] },
+            { id: 'q20', section: 'Finanças', text: 'Impacto da falta da sua renda', type: 'radio', options: ['Baixo', 'Moderado', 'Alto', 'Muito alto'] },
+            { id: 'q21', section: 'Finanças', text: 'Tempo de padrão sem vender patrimônio', type: 'radio', options: ['Até 3 meses', 'Até 1 ano', '1 a 3 anos', 'Mais de 3 anos'] },
+
+            { id: 'q22', section: 'Patrimônio', text: 'Valor aproximado do patrimônio hoje', helper: 'Imóveis, investimentos, etc.', type: 'currency', placeholder: 'R$ 0,00' },
+            { id: 'q23', section: 'Patrimônio', text: 'Possui empresa ou participação?', type: 'radio', options: ['Sim', 'Não'] },
+            { id: 'q24', section: 'Patrimônio', text: 'Patrimônio organizado para sucessão?', type: 'radio', options: ['Sim', 'Não', 'Parcialmente'] },
+            { id: 'q25', section: 'Patrimônio', text: 'Possui Holding ou Planejamento?', type: 'radio', options: ['Sim', 'Não'] },
+            { id: 'q26', section: 'Patrimônio', text: 'Já analisou o custo de um inventário?', type: 'radio', options: ['Sim', 'Não'] },
+            { id: 'q27', section: 'Patrimônio', text: 'Patrimônio essencial para blindar', type: 'text', placeholder: 'Ex: Imóvel sede, reserva em dólar' },
+
+            { id: 'q28', section: 'Proteção Atual', text: 'Possui seguro de vida hoje?', type: 'radio', options: ['Sim', 'Não'] },
+            { id: 'q29a', section: 'Proteção Atual', text: 'Seguradora atual', type: 'text', placeholder: 'Nome', condition: a => a.q28 === 'Sim' },
+            { id: 'q29b', section: 'Proteção Atual', text: 'Capital segurado atual', type: 'currency', placeholder: 'R$ 0,00', condition: a => a.q28 === 'Sim' },
+            { id: 'q30', section: 'Proteção Atual', text: 'Sua estrutura contempla:', type: 'checkbox', options: ['Proteção de renda', 'Invalidez', 'Doenças graves', 'Planejamento sucessório', 'Estrutura resgatável', 'Proteção empresarial', 'Não sei'] },
+            { id: 'q31', section: 'Proteção Atual', text: 'Proteção acompanha seu padrão?', type: 'radio', options: ['Sim', 'Não', 'Parcialmente'] },
+
+            { id: 'q32', section: 'Saúde', text: 'Atividade profissional depende de esforço físico/mental?', type: 'radio', options: ['Sim', 'Não'] },
+            { id: 'q33', section: 'Saúde', text: 'Afastamento causaria impacto imediato?', type: 'radio', options: ['Sim', 'Parcialmente', 'Não'] },
+            { id: 'q34', section: 'Saúde', text: 'Doença preexistente ou histórico relevante?', type: 'radio', options: ['Sim', 'Não'] },
+            { id: 'q34b', section: 'Saúde', text: 'Detalhes da saúde', type: 'text', placeholder: 'Qual?', condition: a => a.q34 === 'Sim' },
+
+            { id: 'q35', section: 'Objetivos', text: 'O que faz mais sentido hoje?', type: 'checkbox', options: ['Proteger família', 'Blindar bens', 'Sucessão organizada', 'Proteger renda', 'Eficiência tributária'] },
+            { id: 'q36', section: 'Objetivos', text: 'Maior preocupação financeira', type: 'text', placeholder: 'Sua resposta' },
+            { id: 'q37', section: 'Finalização', text: 'Observações adicionais', type: 'textarea', placeholder: 'Fique à vontade...' },
+            
+            { id: 'summary', type: 'summary' }
+        ];
+
+        const container = document.getElementById('question-container');
+        const btnNext = document.getElementById('btn-next');
+        const btnPrev = document.getElementById('btn-prev');
+        const progressBar = document.getElementById('progress-bar');
+        const pressEnterHint = document.getElementById('press-enter-hint');
+
+        function applyMask(el) {
+            const type = el.dataset.type;
+            const mask = el.dataset.mask;
+            if (mask === 'capitalize') el.value = el.value.replace(/\b\w/g, l => l.toUpperCase());
+            if (!type) return;
+            let v = el.value.replace(/\D/g, "");
+            if (type === 'currency') {
+                if (!v) { el.value = ""; return; }
+                v = (parseInt(v) / 100).toFixed(2);
+                el.value = "R$ " + v.replace(".", ",").replace(/(\d)(?=(\d{3})+(?!\d))/g, "$1.");
+            } else if (type === 'phone') {
+                if(v.length > 2) v = `(${v.slice(0,2)}) ${v.slice(2)}`;
+                if(v.length > 10) v = `${v.slice(0,10)}-${v.slice(10,14)}`;
+                el.value = v;
+            } else if (type === 'date_mask') {
+                if(v.length > 2) v = `${v.slice(0,2)}/${v.slice(2)}`;
+                if(v.length > 5) v = `${v.slice(0,5)}/${v.slice(5,9)}`;
+                el.value = v;
+            } else if (type === 'height') {
+                if(v.length > 1) v = `${v.slice(0,1)},${v.slice(1,3)}`;
+                el.value = v;
+            } else if (type === 'weight') {
+                el.value = v.slice(0,3);
+            }
+        }
+
+        function initApp() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) currentState = JSON.parse(saved);
+            document.addEventListener('input', (e) => {
+                if (e.target.dataset.type || e.target.dataset.mask) applyMask(e.target);
+                const hasVal = e.target.value.trim().length > 0;
+                btnNext.style.display = hasVal ? 'flex' : 'none';
+                if(!isMobile) pressEnterHint.style.display = hasVal ? 'inline-block' : 'none';
+            });
+            document.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter' && btnNext.style.display !== 'none') {
+                    e.preventDefault();
+                    btnNext.click();
+                }
+            });
+            btnNext.addEventListener('click', goNext);
+            btnPrev.addEventListener('click', goPrev);
+            renderQuestion();
+        }
+
+        function saveAnswer() {
+            const q = questions[currentState.index];
+            if (q.type === 'checkbox') currentState.answers[q.id] = Array.from(document.querySelectorAll('.input-answer:checked')).map(c => c.value);
+            else if (q.type === 'radio') currentState.answers[q.id] = document.querySelector('.input-answer:checked')?.value;
+            else currentState.answers[q.id] = document.querySelector('.input-answer')?.value.trim();
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(currentState));
+        }
+
+        function goNext() {
+            saveAnswer();
+            let next = currentState.index + 1;
+            while(next < questions.length && questions[next].condition && !questions[next].condition(currentState.answers)) next++;
+            transitionTo(next);
+        }
+
+        function goPrev() {
+            let prev = currentState.index - 1;
+            while(prev >= 0 && questions[prev].condition && !questions[prev].condition(currentState.answers)) prev--;
+            transitionTo(prev);
+        }
+
+        function transitionTo(idx) {
+            container.classList.add('slide-fade-out');
+            setTimeout(() => {
+                currentState.index = idx;
+                renderQuestion();
+                container.classList.remove('slide-fade-out');
+                container.classList.add('slide-fade-in-bottom');
+                setTimeout(() => container.classList.remove('slide-fade-in-bottom'), 50);
+            }, 300);
+        }
+
+        function renderQuestion() {
+            const q = questions[currentState.index];
+            const ans = currentState.answers[q.id] || '';
+            progressBar.style.width = `${(currentState.index / (questions.length - 1)) * 100}%`;
+            btnPrev.style.visibility = currentState.index === 0 ? 'hidden' : 'visible';
+            btnNext.style.display = 'none';
+
+            if (q.type === 'summary') { renderSummary(); return; }
+
+            let html = `<div class="mb-8"><span class="text-xs font-bold tracking-[0.2em] text-brand-orange uppercase mb-4 block">${q.section}</span><h2 class="text-2xl md:text-4xl font-display text-white font-semibold leading-tight">${q.text}</h2>${q.helper ? `<p class="text-brand-muted mt-3 text-sm md:text-lg">${q.helper}</p>` : ''}</div><div class="w-full">`;
+
+            if (['text', 'currency', 'phone', 'email', 'date_mask', 'height', 'weight'].includes(q.type)) {
+                html += `<input type="text" data-type="${q.type}" data-mask="${q.mask||''}" class="premium-input input-answer" placeholder="${q.placeholder}" value="${ans}" autocomplete="off">`;
+                if(ans) btnNext.style.display = 'flex';
+            } else if (q.type === 'textarea') {
+                html += `<textarea class="premium-input input-answer w-full h-32 md:h-40" placeholder="${q.placeholder}">${ans}</textarea>`;
+                if(ans) btnNext.style.display = 'flex';
+            } else if (q.type === 'radio') {
+                q.options.forEach(opt => {
+                    const sel = ans === opt;
+                    html += `<label class="option-btn mb-3 ${sel?'selected':''}"><input type="radio" name="${q.id}" value="${opt}" class="hidden input-answer radio-trigger" ${sel?'checked':''}><div class="w-5 h-5 rounded-full border-2 mr-4 flex items-center justify-center ${sel?'border-brand-orange':'border-[#404040]'}">${sel?'<div class="w-2.5 h-2.5 rounded-full bg-brand-orange"></div>':''}</div><span>${opt}</span></label>`;
+                });
+            } else if (q.type === 'checkbox') {
+                btnNext.style.display = 'flex';
+                q.options.forEach(opt => {
+                    const sel = (ans||[]).includes(opt);
+                    html += `<label class="option-btn mb-3 ${sel?'selected':''}"><input type="checkbox" value="${opt}" class="hidden input-answer" ${sel?'checked':''}><div class="w-5 h-5 border-2 rounded mr-4 flex items-center justify-center ${sel?'border-brand-orange bg-brand-orange':'border-[#404040]'}">${sel?'<svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>':''}</div><span>${opt}</span></label>`;
+                });
+            }
+            container.innerHTML = html + `</div>`;
+            document.querySelectorAll('.radio-trigger').forEach(r => r.addEventListener('change', goNext));
+        }
+
+        function renderSummary() {
+            document.getElementById('navigation').style.display = 'none';
+            const nome = currentState.answers['q1'] || 'Cliente';
+            let wppText = `*DIAGNÓSTICO PATRIMONIAL - GB*\nCliente: ${nome}\n\n`;
+            let html = `<div class="text-center stagger-item mb-10"><div class="w-16 h-16 bg-[#18181B] text-brand-orange rounded-full flex items-center justify-center mx-auto mb-4 border border-brand-border"><svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></div><h2 class="text-2xl font-display text-white font-bold">Diagnóstico Finalizado</h2><p class="text-sm text-brand-muted">Resumo estratégico para análise.</p></div><div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">`;
+
+            [...new Set(questions.filter(q=>q.section).map(q=>q.section))].forEach(sec => {
+                const pergs = questions.filter(q => q.section === sec && (!q.condition || q.condition(currentState.answers)) && currentState.answers[q.id]);
+                if(pergs.length > 0) {
+                    wppText += `\n*--- ${sec.toUpperCase()} ---*\n`;
+                    html += `<div class="bg-brand-surface rounded-2xl border border-brand-border p-5 print-card"><h3 class="text-[10px] font-bold text-brand-orange uppercase mb-4 print-title">${sec}</h3><div class="space-y-4">`;
+                    pergs.forEach(q => {
+                        const val = Array.isArray(currentState.answers[q.id]) ? currentState.answers[q.id].join(', ') : currentState.answers[q.id];
+                        html += `<div><span class="text-[10px] text-brand-muted uppercase print-muted">${q.text}</span><p class="text-sm text-white font-medium print-text">${val}</p></div>`;
+                        wppText += `${q.text}: ${val}\n`;
+                    });
+                    html += `</div></div>`;
+                }
+            });
+            container.innerHTML = html + `</div><div class="flex flex-col sm:flex-row gap-4 print-hidden"><button onclick="window.print()" class="flex-1 bg-brand-surface border border-brand-border text-white py-4 rounded-xl font-medium">Baixar Dossiê (PDF)</button><a href="https://api.whatsapp.com/send?phone=${WHATSAPP_NUMBER}&text=${encodeURIComponent(wppText)}" target="_blank" class="flex-1 bg-brand-orange text-white py-4 rounded-xl font-medium text-center">Enviar p/ Assessor</a></div><button onclick="localStorage.clear();location.reload()" class="mt-8 text-xs text-brand-muted underline w-full text-center print-hidden">Reiniciar Diagnóstico</button>`;
+        }
+
+        initApp();
+    </script>
+</body>
+</html>
